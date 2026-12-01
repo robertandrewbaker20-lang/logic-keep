@@ -79,7 +79,7 @@ Playtesting changed the games. The gold Tesla leaves the board, and Trio Sight f
 
 ## Results
 
-`npm test` runs 41 tests.
+`npm test` runs 43 tests.
 
 ## Built with AI
 

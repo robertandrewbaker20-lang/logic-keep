@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { GameShell } from "@/components/GameShell";
 import { CaperGame } from "@/components/caper/CaperGame";
 import { gameBySlug } from "@/lib/catalog";
+import { pluralize } from "@/lib/plural";
 import { useProgress } from "@/lib/progress";
 import { setSoundMuted } from "@/lib/sound";
 
@@ -36,7 +37,7 @@ export default function CaperPage() {
       }}
       onHelp={() => setHelp(true)}
       stars={gameStars.caper}
-      status={`${progress.caper.wins} mysteries solved`}
+      status={`${pluralize(progress.caper.wins, "mystery")} solved`}
     >
       <CaperGame
         onWin={recordCaperWin}

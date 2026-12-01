@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { GameShell } from "@/components/GameShell";
 import { TriosGame } from "@/components/trios/TriosGame";
 import { gameBySlug } from "@/lib/catalog";
+import { pluralize } from "@/lib/plural";
 import { useProgress } from "@/lib/progress";
 import { setSoundMuted } from "@/lib/sound";
 
@@ -36,7 +37,7 @@ export default function TriosPage() {
       }}
       onHelp={() => setHelp(true)}
       stars={gameStars.trios}
-      status={`${progress.trios.setsFound} trios found forever`}
+      status={`${pluralize(progress.trios.setsFound, "trio")} found forever`}
       fillScreen
     >
       <TriosGame

@@ -294,6 +294,13 @@ export type Accusation =
 const PEEK_SPENT = "Not that baker. That cost a peek.";
 const PEEKS_GONE = "Not that baker. No peeks left.";
 
+export function caperLossMessage(
+  thief: Pick<Suspect, "name" | "animalLabel" | "treat">,
+): string {
+  const treat = TREAT_LABEL[thief.treat];
+  return `${thief.name} the ${thief.animalLabel} was the thief. You ran out of peeks, and the ${treat} is gone.`;
+}
+
 export function judgeAccusation(
   thiefId: string,
   accusedId: string,
