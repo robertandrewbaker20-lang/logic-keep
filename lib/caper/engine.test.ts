@@ -58,16 +58,22 @@ describe("Cookie Caper", () => {
     });
   });
 
-  it("wins on the thief, says to keep looking when peeks remain, and loses with none", () => {
+  it("spends a peek on a wrong accusation and loses once none remain", () => {
     expect(judgeAccusation("otter", "otter", 0)).toEqual({ verdict: "won" });
     expect(judgeAccusation("otter", "otter", 5)).toEqual({ verdict: "won" });
     expect(judgeAccusation("otter", "bear", 2)).toEqual({
       verdict: "wrong",
-      line: "Not that baker. Keep looking.",
+      line: "Not that baker. That cost a peek.",
+      peeksLeft: 1,
     });
-    expect(judgeAccusation("otter", "bear", 0)).toEqual({
+    expect(judgeAccusation("otter", "bunny", 1)).toEqual({
+      verdict: "wrong",
+      line: "Not that baker. That cost a peek.",
+      peeksLeft: 0,
+    });
+    expect(judgeAccusation("otter", "owl", 0)).toEqual({
       verdict: "lost",
-      line: "Not that baker. Keep looking.",
+      line: "Not that baker. No peeks left.",
     });
   });
 
@@ -100,6 +106,10 @@ describe("Cookie Caper", () => {
       expect(clues).toHaveLength(3);
       expect(clues.every((clue) => clue.text.length > 0)).toBe(true);
       expect(clues.every((clue) => clue.match(deal.thief))).toBe(true);
+      const fitting = deal.suspects.filter((suspect) =>
+        clues.every((clue) => clue.match(suspect)),
+      );
+      expect(fitting.map((suspect) => suspect.id)).toEqual([deal.thief.id]);
 
       const clueSpot = deal.spots.find((spot) => spot.clue);
       const emptySpot = deal.spots.find((spot) => !spot.clue);
@@ -118,8 +128,30 @@ describe("Cookie Caper", () => {
       expect(judgeAccusation(deal.thief.id, deal.thief.id, deal.searches).verdict).toBe(
         "won",
       );
-      expect(judgeAccusation(deal.thief.id, other!.id, 1).verdict).toBe("wrong");
-      expect(judgeAccusation(deal.thief.id, other!.id, 0).verdict).toBe("lost");
+      expect(judgeAccusation(deal.thief.id, other!.id, 1)).toEqual({
+        verdict: "wrong",
+        line: "Not that baker. That cost a peek.",
+        peeksLeft: 0,
+      });
+      expect(judgeAccusation(deal.thief.id, other!.id, 0)).toEqual({
+        verdict: "lost",
+        line: "Not that baker. No peeks left.",
+      });
     }
+  });
+
+  it("leaves exactly one baker, the thief, after a thousand deals", () => {
+    const notebooks = new Set<string>();
+    for (let attempt = 0; attempt < 1000; attempt++) {
+      const deal = dealCaper();
+      const clues = deal.spots.flatMap((spot) => (spot.clue ? [spot.clue] : []));
+      expect(clues).toHaveLength(3);
+      const fitting = deal.suspects.filter((suspect) =>
+        clues.every((clue) => clue.match(suspect)),
+      );
+      expect(fitting.map((suspect) => suspect.id)).toEqual([deal.thief.id]);
+      notebooks.add(clues.map((clue) => clue.text).sort().join("\n"));
+    }
+    expect(notebooks.size).toBeGreaterThan(1);
   });
 });

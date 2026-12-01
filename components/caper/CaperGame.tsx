@@ -34,11 +34,12 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
   const [accuse, setAccuse] = useState<string | null>(null);
   const [won, setWon] = useState(false);
   const [lost, setLost] = useState(false);
+  const [spentOnGuesses, setSpentOnGuesses] = useState(0);
   const [line, setLine] = useState(
     "Tap a spot in the kitchen. Look with your own eyes — Pip will not solve it for you.",
   );
 
-  const leftover = deal.searches - opened.length;
+  const leftover = deal.searches - opened.length - spentOnGuesses;
   const stars = caperStars(Math.max(0, leftover));
 
   function restart() {
@@ -49,6 +50,7 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
     setAccuse(null);
     setWon(false);
     setLost(false);
+    setSpentOnGuesses(0);
     setLine("New night, new pie. Search the kitchen again.");
   }
 
@@ -99,7 +101,11 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
     playWrong();
     setLine(verdict.line);
     setAccuse(null);
-    if (verdict.verdict === "lost") setLost(true);
+    if (verdict.verdict === "lost") {
+      setLost(true);
+      return;
+    }
+    setSpentOnGuesses(deal.searches - opened.length - verdict.peeksLeft);
   }
 
   return (
@@ -107,7 +113,7 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
       {showHelp ? (
         <HowTo
           title="Cookie Caper"
-          body="Tap the kitchen picture — oven, window, pie tin, rack — and read what you find. Clues are hints, not answers. Pip will not cross anyone off. You decide who still fits, then accuse. You only get a few peeks, so look carefully."
+          body="Tap the kitchen picture — oven, window, pie tin, rack — and read what you find. Clues are hints, not answers. Pip will not cross anyone off. You decide who still fits, then accuse. A wrong accusation costs a peek. With none left, a wrong accusation lets the thief go."
           onClose={onCloseHelp}
         />
       ) : null}
