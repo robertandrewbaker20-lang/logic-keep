@@ -1,3 +1,5 @@
+import { pluralize } from "@/lib/plural";
+
 type Props = {
   value: number;
   max?: number;
@@ -6,7 +8,7 @@ type Props = {
 
 export function Stars({ value, max = 3, size = 22 }: Props) {
   return (
-    <div className="flex items-center gap-1" aria-label={`${value} of ${max} stars`}>
+    <div className="flex items-center gap-1" aria-label={`${value} of ${pluralize(max, "star")}`}>
       {Array.from({ length: max }, (_, i) => {
         const on = i < value;
         return (

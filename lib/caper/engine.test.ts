@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  caperLossMessage,
   caperStars,
   dealCaper,
   judgeAccusation,
@@ -138,6 +139,20 @@ describe("Cookie Caper", () => {
         line: "Not that baker. No peeks left.",
       });
     }
+  });
+
+  it("names the thief and the lost peeks when the night ends", () => {
+    expect(
+      caperLossMessage({ name: "Otto", animalLabel: "otter", treat: "pie" }),
+    ).toBe("Otto the otter was the thief. You ran out of peeks, and the pie is gone.");
+    expect(
+      caperLossMessage({ name: "Cinder", animalLabel: "cat", treat: "cupcake" }),
+    ).toBe(
+      "Cinder the cat was the thief. You ran out of peeks, and the cupcake is gone.",
+    );
+    expect(
+      caperLossMessage({ name: "Olive", animalLabel: "owl", treat: "cookie" }),
+    ).toBe("Olive the owl was the thief. You ran out of peeks, and the cookie is gone.");
   });
 
   it("leaves exactly one baker, the thief, after a thousand deals", () => {

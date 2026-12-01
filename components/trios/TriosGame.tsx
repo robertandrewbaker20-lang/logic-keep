@@ -9,6 +9,7 @@ import {
   replaceTrio,
   type TrioCard,
 } from "@/lib/trios/engine";
+import { pluralize } from "@/lib/plural";
 import { playHint, playSet, playTap, playWin, playWrong } from "@/lib/sound";
 import { burstWin } from "@/lib/confetti";
 import { HowTo } from "../HowTo";
@@ -130,7 +131,7 @@ export function TriosGame({ onRoundScored, showHelp, onCloseHelp }: Props) {
         <div className="shrink-0 rounded-2xl bg-[#F4C95D] px-4 py-2 text-[#2A1B4A]">
           <span className="font-display text-lg">Table is clear!</span>
           <span className="ml-2 font-bold">
-            {found} trio{found === 1 ? "" : "s"}.
+            {pluralize(found, "trio")}.
           </span>
         </div>
       ) : null}

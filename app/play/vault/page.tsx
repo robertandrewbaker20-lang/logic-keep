@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { GameShell } from "@/components/GameShell";
 import { VaultGame } from "@/components/vault/VaultGame";
 import { gameBySlug } from "@/lib/catalog";
+import { pluralize } from "@/lib/plural";
 import { useProgress } from "@/lib/progress";
 import { setSoundMuted } from "@/lib/sound";
 
@@ -36,7 +37,7 @@ export default function VaultPage() {
       }}
       onHelp={() => setHelp(true)}
       stars={gameStars.vault}
-      status={`${progress.vault.wins} vaults cracked`}
+      status={`${pluralize(progress.vault.wins, "vault")} cracked`}
     >
       <VaultGame
         onWin={recordVaultWin}

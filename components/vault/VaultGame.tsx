@@ -13,6 +13,7 @@ import {
   type GemId,
   type VaultDifficulty,
 } from "@/lib/vault/engine";
+import { pluralize } from "@/lib/plural";
 import { playSet, playTap, playWin, playWrong } from "@/lib/sound";
 import { burstWin } from "@/lib/confetti";
 import { HowTo } from "../HowTo";
@@ -105,7 +106,7 @@ export function VaultGame({ onWin, showHelp, onCloseHelp }: Props) {
       {won ? (
         <WinModal
           title="Vault open!"
-          message={`You cracked it with ${remaining} tr${remaining === 1 ? "y" : "ies"} still in the bag.`}
+          message={`You cracked it with ${pluralize(remaining, "try")} still in the bag.`}
           stars={stars}
           primary={{ label: "Another lock", onClick: () => fresh() }}
         />

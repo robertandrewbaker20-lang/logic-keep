@@ -14,6 +14,7 @@ import {
 } from "@/lib/getaway/engine";
 import { VehicleArt } from "./VehicleArt";
 import { GETAWAY_LEVELS, PACKS } from "@/lib/getaway/levels";
+import { pluralize } from "@/lib/plural";
 import { starsForGetaway, type Stars as StarCount } from "@/lib/progress";
 import { playHint, playSlide, playTap, playWin, playWrong } from "@/lib/sound";
 import { burstWin } from "@/lib/confetti";
@@ -165,7 +166,7 @@ export function GetawayGame({ saved, onWin, showHelp, onCloseHelp }: Props) {
       {won ? (
         <WinModal
           title={stars === 3 ? "Perfect getaway!" : "The gold Tesla is out!"}
-          message={`${moves} moves. Pip's par was ${par}.`}
+          message={`${pluralize(moves, "move")}. Pip's par was ${par}.`}
           stars={stars}
           primary={{
             label: nextLevel ? `Next: ${nextLevel.name}` : "Back to the yard",

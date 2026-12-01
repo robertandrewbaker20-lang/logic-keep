@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   TREAT_EMOJI,
   TREAT_LABEL,
+  caperLossMessage,
   caperStars,
   dealCaper,
   judgeAccusation,
@@ -130,7 +131,7 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
       {lost ? (
         <WinModal
           title="The thief slipped away"
-          message={`It was ${deal.thief.name} the ${deal.thief.animalLabel}. Another pie, another night.`}
+          message={caperLossMessage(deal.thief)}
           primary={{ label: "Try again", onClick: restart }}
         />
       ) : null}
