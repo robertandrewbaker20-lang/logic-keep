@@ -162,39 +162,92 @@ function shuffle<T>(items: T[]): T[] {
   return next;
 }
 
-function crypticClues(thief: Suspect, suspects: Suspect[]): Clue[] {
-  const notAnimals = suspects.filter((s) => s.animal !== thief.animal);
-  const decoyAnimal = notAnimals[Math.floor(Math.random() * notAnimals.length)];
-  const otherScarf = SCARVES.find((c) => c !== thief.scarf)!;
-  const otherTreat = TREATS.find((t) => t !== thief.treat)!;
+function threadClue(thief: Suspect): Clue {
+  return {
+    id: "thread",
+    text: `A ${thief.scarf} thread is snagged in the wood grain. Not a whole scarf — just a hint of color.`,
+    match: (s) => s.scarf === thief.scarf,
+  };
+}
 
+function crumbClue(thief: Suspect, otherTreat: Treat): Clue {
+  return {
+    id: "crumb",
+    text: `Tiny ${TREAT_LABEL[thief.treat]} crumbs, not ${TREAT_LABEL[otherTreat]}. Someone snacked while they stole.`,
+    match: (s) => s.treat === thief.treat,
+  };
+}
+
+function wrapperClue(thief: Suspect): Clue {
+  return {
+    id: "wrapper",
+    text: `A torn ${TREAT_LABEL[thief.treat]} wrapper, stuffed in a hurry.`,
+    match: (s) => s.treat === thief.treat,
+  };
+}
+
+function sizeClue(decoy: Suspect): Clue {
+  return {
+    id: "size",
+    text: `These prints are the wrong size for a ${decoy.animalLabel}. Cross that baker off if you trust the dirt.`,
+    match: (s) => s.animal !== decoy.animal,
+  };
+}
+
+function smudgeClue(otherScarf: Scarf): Clue {
+  return {
+    id: "smudge",
+    text: `A floury smear that is not ${otherScarf}. The thief’s scarf left a different stain.`,
+    match: (s) => s.scarf !== otherScarf,
+  };
+}
+
+function sameMatch(a: Clue, b: Clue, suspects: Suspect[]) {
+  return suspects.every((s) => a.match(s) === b.match(s));
+}
+
+function onlyThiefFits(suspects: Suspect[], thief: Suspect, clues: Clue[]) {
+  const fitting = suspects.filter((s) => clues.every((c) => c.match(s)));
+  return fitting.length === 1 && fitting[0].id === thief.id;
+}
+
+function candidateClues(thief: Suspect, suspects: Suspect[]): Clue[] {
+  const others = suspects.filter((s) => s.id !== thief.id);
   return [
-    {
-      id: "thread",
-      text: `A ${thief.scarf} thread is snagged in the wood grain. Not a whole scarf — just a hint of color.`,
-      match: (s) => s.scarf === thief.scarf,
-    },
-    {
-      id: "crumb",
-      text: `Tiny ${TREAT_LABEL[thief.treat]} crumbs, not ${TREAT_LABEL[otherTreat]}. Someone snacked while they stole.`,
-      match: (s) => s.treat === thief.treat,
-    },
-    {
-      id: "size",
-      text: `These prints are the wrong size for a ${decoyAnimal.animalLabel}. Cross that baker off if you trust the dirt.`,
-      match: (s) => s.animal !== decoyAnimal.animal,
-    },
-    {
-      id: "smudge",
-      text: `A floury smear that is not ${otherScarf}. The thief’s scarf left a different stain.`,
-      match: (s) => s.scarf !== otherScarf,
-    },
-    {
-      id: "wrapper",
-      text: `A torn ${TREAT_LABEL[thief.treat]} wrapper, stuffed in a hurry.`,
-      match: (s) => s.treat === thief.treat,
-    },
+    threadClue(thief),
+    ...TREATS.filter((treat) => treat !== thief.treat).map((treat) =>
+      crumbClue(thief, treat),
+    ),
+    wrapperClue(thief),
+    ...SCARVES.filter((scarf) => scarf !== thief.scarf).map((scarf) => smudgeClue(scarf)),
+    ...others.map((suspect) => sizeClue(suspect)),
   ];
+}
+
+function backupClues(thief: Suspect, suspects: Suspect[]): Clue[] {
+  const others = suspects.filter((s) => s.id !== thief.id);
+  const scarfTwin = others.find((s) => s.scarf === thief.scarf) ?? others[0];
+  const otherTreat = TREATS.find((treat) => treat !== thief.treat) ?? "pie";
+  if (!scarfTwin) return [threadClue(thief), wrapperClue(thief), crumbClue(thief, otherTreat)];
+  return [threadClue(thief), crumbClue(thief, otherTreat), sizeClue(scarfTwin)];
+}
+
+function plantedClues(thief: Suspect, suspects: Suspect[]): Clue[] {
+  const pool = candidateClues(thief, suspects);
+  const choices: Clue[][] = [];
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = i + 1; j < pool.length; j++) {
+      if (sameMatch(pool[i], pool[j], suspects)) continue;
+      for (let k = j + 1; k < pool.length; k++) {
+        if (sameMatch(pool[i], pool[k], suspects)) continue;
+        if (sameMatch(pool[j], pool[k], suspects)) continue;
+        const trio = [pool[i], pool[j], pool[k]];
+        if (onlyThiefFits(suspects, thief, trio)) choices.push(trio);
+      }
+    }
+  }
+  if (choices.length === 0) return backupClues(thief, suspects);
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 
 export function dealCaper(): {
@@ -212,7 +265,7 @@ export function dealCaper(): {
     treat: treats[i],
   }));
   const thief = suspects[Math.floor(Math.random() * suspects.length)];
-  const clues = shuffle(crypticClues(thief, suspects)).slice(0, 3);
+  const clues = plantedClues(thief, suspects);
   const layout = shuffle(SPOT_LAYOUT);
   const spots: KitchenSpot[] = layout.map((spot, i) => ({
     ...spot,
@@ -235,10 +288,11 @@ export function caperStars(leftover: number): 1 | 2 | 3 {
 
 export type Accusation =
   | { verdict: "won" }
-  | { verdict: "wrong"; line: string }
+  | { verdict: "wrong"; line: string; peeksLeft: number }
   | { verdict: "lost"; line: string };
 
-const WRONG_BAKER = "Not that baker. Keep looking.";
+const PEEK_SPENT = "Not that baker. That cost a peek.";
+const PEEKS_GONE = "Not that baker. No peeks left.";
 
 export function judgeAccusation(
   thiefId: string,
@@ -246,8 +300,8 @@ export function judgeAccusation(
   peeksLeft: number,
 ): Accusation {
   if (accusedId === thiefId) return { verdict: "won" };
-  if (peeksLeft <= 0) return { verdict: "lost", line: WRONG_BAKER };
-  return { verdict: "wrong", line: WRONG_BAKER };
+  if (peeksLeft <= 0) return { verdict: "lost", line: PEEKS_GONE };
+  return { verdict: "wrong", line: PEEK_SPENT, peeksLeft: peeksLeft - 1 };
 }
 
 export type SpotRead =
