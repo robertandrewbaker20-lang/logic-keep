@@ -7,6 +7,8 @@ import {
   TREAT_LABEL,
   caperStars,
   dealCaper,
+  judgeAccusation,
+  readSpot,
   type Clue,
   type KitchenSpot,
   type Suspect,
@@ -52,23 +54,24 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
 
   function inspect(spot: KitchenSpot) {
     if (won || lost) return;
-    if (opened.includes(spot.id)) {
-      setLine("You already checked that.");
+    const result = readSpot(spot, opened, leftover);
+    if (result.status === "already") {
+      setLine(result.line);
       return;
     }
-    if (leftover <= 0) {
-      setLine("No peeks left. Accuse someone, or the thief walks.");
+    if (result.status === "no-peeks") {
+      setLine(result.line);
       playWrong();
       return;
     }
     playTap();
     setOpened((o) => [...o, spot.id]);
-    if (spot.clue) {
-      setNotes((n) => [...n, spot.clue!]);
-      setLine(`Found something by the ${spot.label.toLowerCase()}.`);
+    if (result.status === "clue") {
+      setNotes((n) => [...n, result.clue]);
+      setLine(result.line);
       playHint();
     } else {
-      setLine(spot.flavor);
+      setLine(result.line);
     }
   }
 
@@ -85,17 +88,18 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
       playTap();
       return;
     }
-    if (id === deal.thief.id) {
+    const verdict = judgeAccusation(deal.thief.id, id, leftover);
+    if (verdict.verdict === "won") {
       setWon(true);
       playWin();
       burstWin();
       onWin(Math.max(0, leftover));
-    } else {
-      playWrong();
-      setLine("Not that baker. Keep looking.");
-      setAccuse(null);
-      if (leftover <= 0) setLost(true);
+      return;
     }
+    playWrong();
+    setLine(verdict.line);
+    setAccuse(null);
+    if (verdict.verdict === "lost") setLost(true);
   }
 
   return (
