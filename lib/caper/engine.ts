@@ -227,12 +227,55 @@ export function dealCaper(): {
   };
 }
 
-export function stillPossible(suspect: Suspect, clues: Clue[]) {
-  return clues.every((c) => c.match(suspect));
-}
-
 export function caperStars(leftover: number): 1 | 2 | 3 {
   if (leftover >= 3) return 3;
   if (leftover >= 1) return 2;
   return 1;
+}
+
+export type Accusation =
+  | { verdict: "won" }
+  | { verdict: "wrong"; line: string }
+  | { verdict: "lost"; line: string };
+
+const WRONG_BAKER = "Not that baker. Keep looking.";
+
+export function judgeAccusation(
+  thiefId: string,
+  accusedId: string,
+  peeksLeft: number,
+): Accusation {
+  if (accusedId === thiefId) return { verdict: "won" };
+  if (peeksLeft <= 0) return { verdict: "lost", line: WRONG_BAKER };
+  return { verdict: "wrong", line: WRONG_BAKER };
+}
+
+export type SpotRead =
+  | { status: "already"; line: string }
+  | { status: "no-peeks"; line: string }
+  | { status: "clue"; line: string; clue: Clue }
+  | { status: "nothing"; line: string };
+
+export function readSpot(
+  spot: KitchenSpot,
+  openedIds: string[],
+  peeksLeft: number,
+): SpotRead {
+  if (openedIds.includes(spot.id)) {
+    return { status: "already", line: "You already checked that." };
+  }
+  if (peeksLeft <= 0) {
+    return {
+      status: "no-peeks",
+      line: "No peeks left. Accuse someone, or the thief walks.",
+    };
+  }
+  if (spot.clue) {
+    return {
+      status: "clue",
+      line: `Found something by the ${spot.label.toLowerCase()}.`,
+      clue: spot.clue,
+    };
+  }
+  return { status: "nothing", line: spot.flavor };
 }

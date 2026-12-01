@@ -46,14 +46,6 @@ const PAINT: Record<
   L: { fill: "#BE185D", shade: "#9D174D", light: "#F9A8D4", glass: "#1A0810" },
 };
 
-export function boardSize() {
-  return SIZE;
-}
-
-export function exitRow() {
-  return EXIT_ROW;
-}
-
 export function parseGrid(grid: string[]): Vehicle[] {
   if (grid.length !== SIZE || grid.some((row) => row.length !== SIZE)) {
     throw new Error("Golden Getaway grids must be 6x6");
@@ -158,6 +150,17 @@ export function applyMove(vehicles: Vehicle[], move: Move): Vehicle[] {
   });
 }
 
+export function applyLegalMove(
+  vehicles: Vehicle[],
+  move: Move,
+): Vehicle[] | null {
+  const vehicle = vehicles.find((item) => item.id === move.id);
+  if (!vehicle || move.delta === 0) return null;
+  const { min, max } = slideRange(vehicle, vehicles);
+  if (move.delta < min || move.delta > max) return null;
+  return applyMove(vehicles, move);
+}
+
 export function isWon(vehicles: Vehicle[]) {
   const hero = vehicles.find((v) => v.hero);
   if (!hero || hero.orientation !== "h" || hero.row !== EXIT_ROW) return false;
@@ -204,10 +207,6 @@ export function solve(vehicles: Vehicle[]): Move[] | null {
     if (seen.size > 120000) return null;
   }
   return null;
-}
-
-export function shortestLength(vehicles: Vehicle[]) {
-  return solve(vehicles)?.length ?? 0;
 }
 
 export function hintMove(vehicles: Vehicle[]): Move | null {

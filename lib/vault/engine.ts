@@ -56,3 +56,32 @@ export function scoreGuess(secret: GemId[], guess: GemId[]): Feedback {
 export function gemById(id: GemId) {
   return GEMS.find((g) => g.id === id)!;
 }
+
+export function canTryLock(guess: GemId[], length: number) {
+  return guess.length === length;
+}
+
+export function lockOpens(secret: GemId[], guess: GemId[]) {
+  return (
+    guess.length === secret.length &&
+    scoreGuess(secret, guess).exact === secret.length
+  );
+}
+
+export function judgeGuess(
+  secret: GemId[],
+  guess: GemId[],
+  guessesAlready: number,
+  tries: number,
+): Feedback & { status: "open" | "locked" | "continue" } {
+  const feedback = scoreGuess(secret, guess);
+  if (lockOpens(secret, guess)) return { ...feedback, status: "open" };
+  if (guessesAlready + 1 >= tries) return { ...feedback, status: "locked" };
+  return { ...feedback, status: "continue" };
+}
+
+export function vaultStars(triesLeft: number, tries: number): 1 | 2 | 3 {
+  if (triesLeft >= Math.ceil(tries / 2)) return 3;
+  if (triesLeft >= 2) return 2;
+  return 1;
+}

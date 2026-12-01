@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { RotateCcw, Undo2, Lightbulb, LayoutGrid } from "lucide-react";
 import {
-  applyMove,
+  applyLegalMove,
   hintMove,
   isWon,
   parseGrid,
@@ -126,8 +126,9 @@ export function GetawayGame({ saved, onWin, showHelp, onCloseHelp }: Props) {
     if (snapped === 0) return;
     const { min, max } = slideRange(v, vehicles);
     const delta = Math.min(max, Math.max(min, snapped));
-    if (delta === 0) return;
-    commit(applyMove(vehicles, { id: v.id, delta }));
+    const next = applyLegalMove(vehicles, { id: v.id, delta });
+    if (!next) return;
+    commit(next);
   }
 
   function undo() {

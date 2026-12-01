@@ -5,9 +5,11 @@ import { Eye, EyeOff } from "lucide-react";
 import {
   GEMS,
   VAULT_DIFFICULTY,
+  canTryLock,
   gemById,
+  judgeGuess,
   randomCode,
-  scoreGuess,
+  vaultStars,
   type GemId,
   type VaultDifficulty,
 } from "@/lib/vault/engine";
@@ -67,34 +69,28 @@ export function VaultGame({ onWin, showHelp, onCloseHelp }: Props) {
   }
 
   function submit() {
-    if (current.length !== config.length || won || lost) return;
-    const fb = scoreGuess(secret, current);
-    const row = { guess: current, ...fb };
+    if (!canTryLock(current, config.length) || won || lost) return;
+    const result = judgeGuess(secret, current, rows.length, config.tries);
+    const row = { guess: current, exact: result.exact, near: result.near };
     const nextRows = [...rows, row];
     setRows(nextRows);
     setCurrent([]);
-    if (fb.exact === config.length) {
+    if (result.status === "open") {
       setWon(true);
       playWin();
       burstWin();
       onWin(config.tries - nextRows.length);
-    } else if (nextRows.length >= config.tries) {
+    } else if (result.status === "locked") {
       setLost(true);
       playWrong();
-    } else if (fb.exact > 0) {
+    } else if (result.exact > 0) {
       playSet();
     } else {
       playWrong();
     }
   }
 
-  const stars = won
-    ? remaining >= Math.ceil(config.tries / 2)
-      ? 3
-      : remaining >= 2
-        ? 2
-        : 1
-    : 0;
+  const stars = won ? vaultStars(remaining, config.tries) : 0;
 
   return (
     <div>

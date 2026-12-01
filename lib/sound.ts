@@ -70,9 +70,3 @@ export function playWin() {
   const notes = [523, 659, 784, 1046];
   notes.forEach((f, i) => tone(f, i * 0.09, 0.28, "triangle", 0.09));
 }
-
-export function playUnlock() {
-  tone(392, 0, 0.12, "triangle", 0.07);
-  tone(523, 0.1, 0.18, "triangle", 0.08);
-  tone(659, 0.2, 0.22, "triangle", 0.08);
-}

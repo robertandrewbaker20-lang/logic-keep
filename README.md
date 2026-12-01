@@ -1,3 +1,6 @@
+[![CI](https://github.com/robertandrewbaker20-lang/logic-keep/actions/workflows/ci.yml/badge.svg)](https://github.com/robertandrewbaker20-lang/logic-keep/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live_demo-logic--keep.vercel.app-111827)](https://logic-keep.vercel.app)
+
 # Logic Keep
 
 I wanted screen time to build reasoning skills instead of just burning time. Logic Keep is a puzzle castle of four original browser games. Pip the raccoon keeps the gates. There are no accounts. Progress stays in the browser.
@@ -67,6 +70,16 @@ The rules are easier to trust when they live in plain TypeScript, apart from the
 One `localStorage` blob is enough when there are no accounts. The castle, the games, and `/parent` all read the same hook, so a star earned in a game is still there after a reload.
 
 Playtesting changed the games. The gold Tesla leaves the board, and Trio Sight fits on one screen. Those rules live in the puzzle engines.
+
+## Decisions
+
+- A Golden Getaway drag cannot pass through another vehicle. `slideRange` is the limit, and only the gold car on the gate row may drive one cell past the right edge.
+- Trio Sight uses one 52-card deck. A trio is three of a kind, or three ranks in a row of one suit. An ace is low in A-2-3 and high in Q-K-A.
+- Progress is one JSON value in `localStorage`, key `logic-keep-progress-v1`. The castle, the games, and `/parent` read it through `useProgress`. Nothing is sent to a server.
+
+## Results
+
+`npm test` runs 40 tests.
 
 ## Built with AI
 
