@@ -34,7 +34,7 @@ export function GameShell({
       }`}
     >
       <header className="sticky top-0 z-30 shrink-0 border-b border-white/10 bg-[#2A1B4A]/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5 sm:flex-nowrap">
           <Link
             href="/"
             className="btn-ghost inline-flex h-11 items-center gap-2 px-4 text-sm"
@@ -43,7 +43,7 @@ export function GameShell({
             Keep
           </Link>
           <PipBadge size={44} />
-          <div className="min-w-0 flex-1">
+          <div className="order-last min-w-0 w-full sm:order-none sm:w-auto sm:flex-1">
             <h1 className="font-display truncate text-xl leading-none">
               {game.title}
             </h1>
@@ -51,10 +51,16 @@ export function GameShell({
               {status ?? game.tagline}
             </p>
           </div>
-          {typeof stars === "number" ? <Stars value={stars} size={18} /> : null}
+          {typeof stars === "number" ? (
+            <div className="ml-auto sm:ml-0">
+              <Stars value={stars} size={18} />
+            </div>
+          ) : null}
           <button
             type="button"
-            className="btn-ghost grid h-11 w-11 place-items-center"
+            className={`btn-ghost grid h-11 w-11 place-items-center ${
+              typeof stars === "number" ? "" : "ml-auto sm:ml-0"
+            }`}
             onClick={onHelp}
             aria-label="How to play"
           >

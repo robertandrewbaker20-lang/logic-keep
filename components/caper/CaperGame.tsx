@@ -158,7 +158,7 @@ export function CaperGame({ onWin, showHelp, onCloseHelp }: Props) {
                 key={spot.id}
                 type="button"
                 onClick={() => inspect(spot)}
-                className={`absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 text-[10px] font-black leading-tight ${
+                className={`absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 text-[10px] font-black leading-tight sm:h-14 sm:w-14 ${
                   seen
                     ? spot.clue
                       ? "border-[#F4C95D] bg-[#F4C95D]/85 text-[#2A1B4A]"
